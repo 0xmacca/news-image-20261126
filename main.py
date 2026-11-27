@@ -48,6 +48,9 @@ def main():
     if sha256_of(dst) != sha256_of(src):
         print("error: copied bytes differ from source", file=sys.stderr)
         return 1
+    if dst.stat().st_size > 1_048_576:
+        print("error: output exceeds the 1 MiB limit", file=sys.stderr)
+        return 1
     with dst.open("rb") as fh:
         if fh.read(8) != PNG_MAGIC:
             print("error: output is not a PNG file", file=sys.stderr)
