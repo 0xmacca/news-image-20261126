@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+OUTPUT_LIMIT_BYTES = 1_048_576
 
 
 def sha256_of(path):
@@ -48,8 +49,8 @@ def main():
     if sha256_of(dst) != sha256_of(src):
         print("error: copied bytes differ from source", file=sys.stderr)
         return 1
-    if dst.stat().st_size > 1_048_576:
-        print("error: output exceeds the 1 MiB limit", file=sys.stderr)
+    if dst.stat().st_size > OUTPUT_LIMIT_BYTES:
+        print(f"error: output is {dst.stat().st_size} bytes, over the 1 MiB cap", file=sys.stderr)
         return 1
     with dst.open("rb") as fh:
         if fh.read(8) != PNG_MAGIC:
